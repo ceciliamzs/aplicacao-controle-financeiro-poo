@@ -10,7 +10,7 @@ public abstract class Transacao {
     protected LocalDate data;
     protected Categoria categoria;
 
-public Transacao(int id, String nome, String descricao, double valor, LocalDate data, Categoria categoria) {
+public Transacao(String nome, String descricao, double valor, LocalDate data, Categoria categoria) {
 
     this.id = gerarProximoId();
     this.nome = nome;
