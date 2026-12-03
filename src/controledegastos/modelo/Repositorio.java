@@ -1,5 +1,6 @@
 package controledegastos.modelo;
 
-public class Repositorio {
+public class Repositorio<T> {
+
     
 }
