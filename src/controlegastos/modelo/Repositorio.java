@@ -1,4 +1,4 @@
-package controledegastos.modelo;
+package controlegastos.modelo;
 
 public class Repositorio<T> {
     

@@ -1,4 +1,4 @@
-package controledegastos.modelo;
+package controlegastos.modelo;
 
 import java.time.LocalDate;
 
