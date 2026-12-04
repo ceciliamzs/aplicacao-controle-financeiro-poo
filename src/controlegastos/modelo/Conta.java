@@ -1,4 +1,5 @@
 package controlegastos.modelo;
+import java.time.LocalDate;
 
 public class Conta {
     private Titular titular;
