@@ -11,7 +11,7 @@ public class Main {
         Titular maria = new Titular("Maria Souza", "123.456.789-00");
         Conta conta = new Conta(maria);
 
-        System.out.println("### 4.1 — Inserções válidas ###");
+        System.out.println("4.1 — Inserções válidas - ");
         try {
             conta.inserirTransacao(new Receita("Empresa Alfa Ltda.", "Salário de outubro",
                     3500.00, LocalDate.of(2024, 10, 1), Categoria.SALARIOS));
@@ -28,7 +28,7 @@ public class Main {
         }
         conta.imprimirExtrato();
 
-        System.out.println("\n### 4.2 — Atualização e remoção ###");
+        System.out.println("\n 4.2 — Atualização e remoção -");
         try {
             conta.atualizarTransacao(3, 700.00);   // sobrecarga
             conta.removerTransacao(4);
