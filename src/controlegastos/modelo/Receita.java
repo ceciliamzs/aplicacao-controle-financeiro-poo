@@ -1,18 +1,20 @@
 package controlegastos.modelo;
+
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class Receita extends Transacao {
 
-    public Receita(String nome, String descricao, double valor, LocalDate data, Categoria categoria){
+    public Receita(String nome, String descricao, BigDecimal valor, LocalDate data, Categoria categoria) {
         super(nome, descricao, valor, data, categoria);
     }
 
-    public Receita(String nome, double valor, Categoria categoria){
+    public Receita(String nome, BigDecimal valor, Categoria categoria) {
         this(nome, "", valor, LocalDate.now(), categoria);  
     }
 
     @Override 
-    public double calcularEfeitoSaldo(){
+    public BigDecimal calcularEfeitoSaldo() {
         return valor;
     }
 
@@ -23,7 +25,6 @@ public class Receita extends Transacao {
 
     @Override
     public TipoTransacao getTipo() {
-    return TipoTransacao.RECEITA;
-}
-    
+        return TipoTransacao.RECEITA;
+    }
 }

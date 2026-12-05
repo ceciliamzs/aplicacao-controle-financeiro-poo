@@ -1,5 +1,6 @@
 package controlegastos.modelo;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public abstract class Transacao {
@@ -7,66 +8,56 @@ public abstract class Transacao {
     protected final int id;
     protected String nome;
     protected String descricao;
-    protected double valor;
+    protected BigDecimal valor;
     protected LocalDate data;
     protected Categoria categoria;
 
-    public Transacao(String nome, String descricao, double valor, LocalDate data, Categoria categoria) {
-
+    public Transacao(String nome, String descricao, BigDecimal valor, LocalDate data, Categoria categoria) {
         this.id = gerarProximoId();
         this.nome = nome;
         this.descricao = descricao;
         this.valor = valor;
         this.data = data;
         this.categoria = categoria;
-
     }
 
     private static int gerarProximoId() {
         return ++contadorId;
-
     }
 
     public int getId() {
         return id;
-
     }
 
     public String getNome() {
         return nome;
-
     }
 
     public String getDescricao() {
         return descricao;
-
     }
 
-    public double getValor() {
+    public BigDecimal getValor() {
         return valor;
-
     }
 
     public LocalDate getData() {
         return data;
-
     }
 
     public Categoria getCategoria() {
         return categoria;
-
     }
 
     void setNome(String nome) {
         this.nome = nome;
-
     }
 
     void setDescricao(String descricao) {
         this.descricao = descricao;
     }
 
-    void setValor(double valor) {
+    void setValor(BigDecimal valor) {
         this.valor = valor;
     }
 
@@ -76,10 +67,9 @@ public abstract class Transacao {
 
     void setCategoria(Categoria categoria) {
         this.categoria = categoria;
-
     }
 
-    public abstract double calcularEfeitoSaldo();
+    public abstract BigDecimal calcularEfeitoSaldo();
 
     public abstract String getSinalFormatado();
 
@@ -89,7 +79,5 @@ public abstract class Transacao {
     public String toString() {
         return "ID:" + id + " / Nome: " + nome + " / Descricao: " + descricao + " / Valor: " + valor + " / Data: "
                 + data + " / Categoria: " + categoria;
-
     }
-
 }
