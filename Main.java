@@ -13,15 +13,12 @@ import controlegastos.modelo.Titular;
 import controlegastos.modelo.Transacao;
 import controlegastos.servico.FormatadorFinanceiro;
 
-/**
- * Roteiro de demonstração do trabalho (seções 4.1, 4.2 e 4.3 do enunciado).
- *
- * A classe principal só cria objetos e envia mensagens a eles: todas as regras
- * de negócio (validação, saldo, extrato) ficam na Conta.
- */
+ // Roteiro de demonstração do trabalho (seções 4.1, 4.2 e 4.3 do enunciado).
+ //A classe principal só cria objetos e envia mensagens a eles, todas as regras
+ //de negócio (validação, saldo, extrato) ficam na Conta.
 public class Main {
 
-    /** Saldo que o enunciado espera ao final do roteiro (seção 6). */
+    //Saldo que o enunciado espera ao final do roteiro */
     private static final BigDecimal SALDO_ESPERADO = new BigDecimal("2499.60");
 
     public static void main(String[] args) {
@@ -31,10 +28,7 @@ public class Main {
         // Referência do tipo da interface apontando para a Conta:
         // o Main imprime extratos sem depender da classe concreta.
         Imprimivel extrato = conta;
-
-        // ------------------------------------------------------------------
         // 4.1 Inserção das cinco transações válidas
-        // ------------------------------------------------------------------
         titulo("4.1 Inserção de cinco transações válidas");
 
         // Polimorfismo de inclusão: um vetor de Transacao guarda receitas e
@@ -57,13 +51,11 @@ public class Main {
         }
         extrato.imprimirExtrato();
 
-        // ------------------------------------------------------------------
         // 4.2 Atualização e remoção
-        // ------------------------------------------------------------------
         titulo("4.2 Atualização da transação 3 e remoção da transação 4");
 
         int novoValorTransacao3 = 700;
-        // Polimorfismo de coerção (implícita): BigDecimal.valueOf espera um
+        // Polimorfismo de coerção implícito: BigDecimal.valueOf espera um
         // long, e o int 700 é promovido automaticamente para long.
         BigDecimal novoValor = BigDecimal.valueOf(novoValorTransacao3);
 
@@ -72,9 +64,8 @@ public class Main {
         executar("Remover a transação 4", () -> conta.removerTransacao(4));
         extrato.imprimirExtrato();
 
-        // ------------------------------------------------------------------
+        
         // 4.3 Situações de exceção: cada uma é capturada e o programa continua
-        // ------------------------------------------------------------------
         titulo("4.3 Situações de exceção (E1 a E7)");
 
         executar("E1 Despesa de R$ 5.000,00 maior que o saldo", () -> conta.inserirTransacao(
@@ -103,9 +94,7 @@ public class Main {
         executar("E7 Atualizar a despesa 2 para R$ 9.000,00",
                 () -> conta.atualizarTransacao(2, new BigDecimal("9000.00")));
 
-        // ------------------------------------------------------------------
         // Conferência do saldo final
-        // ------------------------------------------------------------------
         titulo("Conferência do saldo final");
 
         // Polimorfismo de coerção (explícita): a referência é do tipo da
@@ -134,20 +123,16 @@ public class Main {
         extrato.imprimirExtrato(LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 10));
     }
 
-    /**
-     * Ação do roteiro que pode lançar uma exceção do sistema. Interface
-     * funcional usada pelos lambdas acima; visibilidade de pacote porque só o
-     * Main precisa dela.
-     */
+    // Ação do roteiro que pode lançar uma exceção do sistema. Interface
+    // funcional usada pelos lambdas acima; visibilidade de pacote porque só o
+    //Main precisa dela.
     @FunctionalInterface
     interface Operacao {
         void executar() throws ControleGastosException;
     }
 
-    /**
-     * Executa uma operação e trata qualquer exceção do sistema no ponto em que
-     * ela pode ser tratada: mostra a mensagem e deixa o programa continuar.
-     */
+     //Executa uma operação e trata qualquer exceção do sistema no ponto em que
+     //ela pode ser tratada: mostra a mensagem e deixa o programa continuar.
     private static void executar(String rotulo, Operacao operacao) {
         try {
             operacao.executar();
