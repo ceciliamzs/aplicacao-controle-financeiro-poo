@@ -10,8 +10,7 @@ public class Despesa extends Transacao {
 
     public Despesa(String nome, String descricao, BigDecimal valor, LocalDate data, Categoria categoria)
             throws NomeInvalidoOuNuloException, CategoriaNaoDefinidaException, ValorInvalidoException {
-        super(nome, descricao, valor, data, categoria);
-        validarCategoriaCompativel(categoria, TipoTransacao.DESPESA);
+        super(nome, descricao, valor, data, categoria, TipoTransacao.DESPESA);
     }
 
     public Despesa(String nome, BigDecimal valor, Categoria categoria)
