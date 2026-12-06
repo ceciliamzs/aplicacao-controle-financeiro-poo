@@ -8,7 +8,7 @@ import java.util.Locale;
 
 public class FormatadorFinanceiro {
 
-    private static final Locale LOCALE_PT_BR = Locale.of("pt", "BR");
+    private static final Locale LOCALE_PT_BR = new Locale("pt", "BR");
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private FormatadorFinanceiro() {
