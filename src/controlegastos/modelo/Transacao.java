@@ -15,12 +15,18 @@ public abstract class Transacao {
     protected LocalDate data;
     protected Categoria categoria;
 
-    public Transacao(String nome, String descricao, BigDecimal valor, LocalDate data, Categoria categoria)
-            throws NomeInvalidoOuNuloException, CategoriaNaoDefinidaException, ValorInvalidoException {
+    protected Transacao(
+            String nome,
+            String descricao,
+            BigDecimal valor,
+            LocalDate data,
+            Categoria categoria,
+            TipoTransacao tipoEsperado
+    ) throws NomeInvalidoOuNuloException, CategoriaNaoDefinidaException, ValorInvalidoException {
 
         validarTextoObrigatorio(nome, "O nome da transacao e obrigatorio.");
         validarTextoObrigatorio(descricao, "A descricao da transacao e obrigatoria.");
-        validarCategoriaNaoNula(categoria);
+        validarCategoriaCompativel(categoria, tipoEsperado);
         validarValorPositivo(valor);
 
         this.id = gerarProximoId();
@@ -95,12 +101,6 @@ public abstract class Transacao {
     private static void validarTextoObrigatorio(String texto, String mensagem) throws NomeInvalidoOuNuloException {
         if (texto == null || texto.trim().isEmpty()) {
             throw new NomeInvalidoOuNuloException(mensagem);
-        }
-    }
-
-    private static void validarCategoriaNaoNula(Categoria categoria) throws CategoriaNaoDefinidaException {
-        if (categoria == null) {
-            throw new CategoriaNaoDefinidaException("A categoria da transacao deve ser informada.");
         }
     }
 
