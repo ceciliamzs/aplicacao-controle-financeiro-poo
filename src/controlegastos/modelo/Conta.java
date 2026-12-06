@@ -211,9 +211,10 @@ public class Conta implements Imprimivel {
         BigDecimal saldoAcumulado = BigDecimal.ZERO;
 
         for (Transacao t : this.repositorioTransacoes.listarTodos()) {
-
+            
+            saldoAcumulado = saldoAcumulado.add(t.calcularEfeitoSaldo());
+            
             if (t.getCategoria().equals(categoria)) {
-                saldoAcumulado = saldoAcumulado.add(t.calcularEfeitoSaldo());
                 System.out.println(
                     t + " | Saldo acumulado: " +
                     FormatadorFinanceiro.formatarMoedaComPrefixo(saldoAcumulado)
@@ -241,12 +242,13 @@ public class Conta implements Imprimivel {
         BigDecimal saldoAcumulado = BigDecimal.ZERO;
 
         for (Transacao t : this.repositorioTransacoes.listarTodos()) {
-
+    
+            saldoAcumulado = saldoAcumulado.add(t.calcularEfeitoSaldo());
+    
             if (t.getData() != null &&
                 !t.getData().isBefore(inicio) &&
                 !t.getData().isAfter(fim)) {
-
-                saldoAcumulado = saldoAcumulado.add(t.calcularEfeitoSaldo());
+    
                 System.out.println(
                     t + " | Saldo acumulado: " +
                     FormatadorFinanceiro.formatarMoedaComPrefixo(saldoAcumulado)
