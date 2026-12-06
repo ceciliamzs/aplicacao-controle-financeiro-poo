@@ -80,4 +80,3 @@ O `Main` executa o roteiro de demonstração do enunciado:
 - Ordem de validação do enunciado: nome e descrição → categoria → valor → saldo.
 
 Os detalhes, o mapa de conceitos e o roteiro de testes estão no relatório.
-
