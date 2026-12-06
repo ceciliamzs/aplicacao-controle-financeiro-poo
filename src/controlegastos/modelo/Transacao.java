@@ -1,5 +1,8 @@
 package controlegastos.modelo;
 
+import controlegastos.excecoes.CategoriaNaoDefinidaException;
+import controlegastos.excecoes.NomeInvalidoOuNuloException;
+import controlegastos.excecoes.ValorInvalidoException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -12,10 +15,17 @@ public abstract class Transacao {
     protected LocalDate data;
     protected Categoria categoria;
 
-    public Transacao(String nome, String descricao, BigDecimal valor, LocalDate data, Categoria categoria) {
+    public Transacao(String nome, String descricao, BigDecimal valor, LocalDate data, Categoria categoria)
+            throws NomeInvalidoOuNuloException, CategoriaNaoDefinidaException, ValorInvalidoException {
+
+        validarTextoObrigatorio(nome, "O nome da transacao e obrigatorio.");
+        validarTextoObrigatorio(descricao, "A descricao da transacao e obrigatoria.");
+        validarCategoriaNaoNula(categoria);
+        validarValorPositivo(valor);
+
         this.id = gerarProximoId();
-        this.nome = nome;
-        this.descricao = descricao;
+        this.nome = nome.trim();
+        this.descricao = descricao.trim();
         this.valor = valor;
         this.data = data;
         this.categoria = categoria;
@@ -49,15 +59,18 @@ public abstract class Transacao {
         return categoria;
     }
 
-    void setNome(String nome) {
-        this.nome = nome;
+    void setNome(String nome) throws NomeInvalidoOuNuloException {
+        validarTextoObrigatorio(nome, "O nome da transacao e obrigatorio.");
+        this.nome = nome.trim();
     }
 
-    void setDescricao(String descricao) {
-        this.descricao = descricao;
+    void setDescricao(String descricao) throws NomeInvalidoOuNuloException {
+        validarTextoObrigatorio(descricao, "A descricao da transacao e obrigatoria.");
+        this.descricao = descricao.trim();
     }
 
-    void setValor(BigDecimal valor) {
+    void setValor(BigDecimal valor) throws ValorInvalidoException {
+        validarValorPositivo(valor);
         this.valor = valor;
     }
 
@@ -65,8 +78,27 @@ public abstract class Transacao {
         this.data = data;
     }
 
-    void setCategoria(Categoria categoria) {
+    void setCategoria(Categoria categoria) throws CategoriaNaoDefinidaException {
+        validarCategoriaNaoNula(categoria);
         this.categoria = categoria;
+    }
+
+    private static void validarTextoObrigatorio(String texto, String mensagem) throws NomeInvalidoOuNuloException {
+        if (texto == null || texto.trim().isEmpty()) {
+            throw new NomeInvalidoOuNuloException(mensagem);
+        }
+    }
+
+    private static void validarCategoriaNaoNula(Categoria categoria) throws CategoriaNaoDefinidaException {
+        if (categoria == null) {
+            throw new CategoriaNaoDefinidaException("A categoria da transacao deve ser informada.");
+        }
+    }
+
+    private static void validarValorPositivo(BigDecimal valor) throws ValorInvalidoException {
+        if (valor == null || valor.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new ValorInvalidoException("O valor da transacao deve ser maior que zero.");
+        }
     }
 
     public abstract BigDecimal calcularEfeitoSaldo();
