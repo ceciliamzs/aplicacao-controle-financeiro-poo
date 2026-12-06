@@ -31,24 +31,16 @@ public class Main {
         // 4.1 Inserção das cinco transações válidas
         titulo("4.1 Inserção de cinco transações válidas");
 
-        // Polimorfismo de inclusão: um vetor de Transacao guarda receitas e
-        // despesas, e todas são inseridas do mesmo jeito.
-        Transacao[] iniciais = {
-            new Receita("Empresa Alfa Ltda.", "Salário de outubro",
-                    new BigDecimal("3500.00"), LocalDate.of(2026, 10, 1), Categoria.SALARIOS),
-            new Despesa("Companhia de Energia", "Conta de luz de outubro",
-                    new BigDecimal("180.50"), LocalDate.of(2026, 10, 5), Categoria.LUZ),
-            new Despesa("Supermercado Bom Preço", "Compra do mês",
-                    new BigDecimal("650.00"), LocalDate.of(2026, 10, 10), Categoria.ALIMENTACAO),
-            new Receita("João Silva (cliente)", "Honorários de consultoria",
-                    new BigDecimal("800.00"), LocalDate.of(2026, 10, 15), Categoria.HONORARIOS),
-            new Despesa("Operadora Conecta", "Plano de celular",
-                    new BigDecimal("119.90"), LocalDate.of(2026, 10, 20), Categoria.COMUNICACOES)
-        };
-
-        for (Transacao t : iniciais) {
-            executar("Inserir " + t.getNome(), () -> conta.inserirTransacao(t));
-        }
+        // As transações são criadas dentro de um método que declara "throws":
+        // desde que a validação foi para o construtor de Transacao, criar uma
+        // transação inválida já lança exceção.
+        executar("Criar e inserir as cinco transações do exemplo", () -> {
+            // Polimorfismo de inclusão: um vetor de Transacao guarda receitas e
+            // despesas, e todas são inseridas do mesmo jeito.
+            for (Transacao t : criarTransacoesIniciais()) {
+                conta.inserirTransacao(t);
+            }
+        });
         extrato.imprimirExtrato();
 
         // 4.2 Atualização e remoção
@@ -57,7 +49,7 @@ public class Main {
         int novoValorTransacao3 = 700;
         // Polimorfismo de coerção implícito: BigDecimal.valueOf espera um
         // long, e o int 700 é promovido automaticamente para long.
-        BigDecimal novoValor = BigDecimal.valueOf(novoValorTransacao3);
+        BigDecimal novoValor = BigDecimal.valueOf(novoValorTransacao3).setScale(2);
 
         executar("Atualizar a transação 3 para R$ 700,00",
                 () -> conta.atualizarTransacao(3, novoValor));
@@ -143,6 +135,22 @@ public class Main {
             System.out.println("[RECUSADA] " + rotulo);
             System.out.println("           " + e.getClass().getSimpleName() + ": " + e.getMessage());
         }
+    }
+
+    // Cria as cinco transações do exemplo 4.1 (Maria Souza).
+    private static Transacao[] criarTransacoesIniciais() throws ControleGastosException {
+        return new Transacao[] {
+            new Receita("Empresa Alfa Ltda.", "Salário de outubro",
+                    new BigDecimal("3500.00"), LocalDate.of(2026, 10, 1), Categoria.SALARIOS),
+            new Despesa("Companhia de Energia", "Conta de luz de outubro",
+                    new BigDecimal("180.50"), LocalDate.of(2026, 10, 5), Categoria.LUZ),
+            new Despesa("Supermercado Bom Preço", "Compra do mês",
+                    new BigDecimal("650.00"), LocalDate.of(2026, 10, 10), Categoria.ALIMENTACAO),
+            new Receita("João Silva (cliente)", "Honorários de consultoria",
+                    new BigDecimal("800.00"), LocalDate.of(2026, 10, 15), Categoria.HONORARIOS),
+            new Despesa("Operadora Conecta", "Plano de celular",
+                    new BigDecimal("119.90"), LocalDate.of(2026, 10, 20), Categoria.COMUNICACOES)
+        };
     }
 
     private static void titulo(String texto) {
