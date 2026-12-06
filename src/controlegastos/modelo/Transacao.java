@@ -79,8 +79,17 @@ public abstract class Transacao {
     }
 
     void setCategoria(Categoria categoria) throws CategoriaNaoDefinidaException {
-        validarCategoriaNaoNula(categoria);
+        validarCategoriaCompativel(categoria, getTipo());
         this.categoria = categoria;
+    }
+
+    protected void validarCategoriaCompativel(Categoria categoria, TipoTransacao tipoEsperado)
+            throws CategoriaNaoDefinidaException {
+        if (categoria == null || categoria.getTipo() != tipoEsperado) {
+            throw new CategoriaNaoDefinidaException(
+                    "Categoria ausente ou incompativel com o tipo de transacao " + tipoEsperado + "."
+            );
+        }
     }
 
     private static void validarTextoObrigatorio(String texto, String mensagem) throws NomeInvalidoOuNuloException {
