@@ -9,18 +9,22 @@ import controlegastos.servico.FormatadorFinanceiro;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+// Polimorfismo de inclusao: Conta implementa Imprimivel, podendo ser tratada pelo tipo da interface.
 public class Conta implements Imprimivel {
 
     private Titular titular;
     private BigDecimal saldo;
+    // Polimorfismo parametrico: uso da classe generica Repositorio<T> parametrizada com Transacao.
     private Repositorio<Transacao> repositorioTransacoes;
 
+    // Polimorfismo de sobrecarga: construtor sem saldo inicial.
     public Conta(Titular titular) {
         this.titular = titular;
         this.saldo = BigDecimal.ZERO;
         this.repositorioTransacoes = new Repositorio<>();
     }
 
+    // Polimorfismo de sobrecarga: construtor com saldoInicial.
     public Conta(Titular titular, BigDecimal saldoInicial)
             throws ValorInvalidoException {
 
@@ -43,6 +47,7 @@ public class Conta implements Imprimivel {
         return saldo;
     }
 
+    // Polimorfismo de inclusao: recebe Transacao (subtipos Receita/Despesa em tempo de execucao).
     public void inserirTransacao(Transacao transacao)
             throws NomeInvalidoOuNuloException,
                    CategoriaNaoDefinidaException,
@@ -63,6 +68,7 @@ public class Conta implements Imprimivel {
             transacao.getTipo()
         );
 
+        // Polimorfismo de inclusao: despacho dinamico de calcularEfeitoSaldo() conforme o subtipo de Transacao.
         BigDecimal efeito = transacao.calcularEfeitoSaldo();
         BigDecimal saldoResultante = this.saldo.add(efeito);
 
@@ -72,6 +78,7 @@ public class Conta implements Imprimivel {
         this.saldo = saldoResultante;
     }
 
+    // Polimorfismo de sobrecarga: versao completa de atualizarTransacao.
     public void atualizarTransacao(
             int id,
             String novoNome,
@@ -86,6 +93,7 @@ public class Conta implements Imprimivel {
 
         Transacao transacao = null;
 
+        // Polimorfismo de inclusao: iteracao sobre elementos tratados como Transacao.
         for (Transacao t : this.repositorioTransacoes.listarTodos()) {
             if (t.getId() == id) {
                 transacao = t;
@@ -94,6 +102,7 @@ public class Conta implements Imprimivel {
         }
 
         if (transacao == null) {
+            // Polimorfismo de coercao: conversao implicita de int (id) para String na concatenacao com '+'.
             throw new IllegalArgumentException(
                 "Transacao com ID " + id + " nao encontrada."
             );
@@ -129,6 +138,7 @@ public class Conta implements Imprimivel {
         this.saldo = saldoResultante;
     }
 
+    // Polimorfismo de sobrecarga: versao reduzida de atualizarTransacao recebendo apenas id e novoValor.
     public void atualizarTransacao(int id, BigDecimal novoValor)
             throws NomeInvalidoOuNuloException,
                    CategoriaNaoDefinidaException,
@@ -151,6 +161,7 @@ public class Conta implements Imprimivel {
             }
         }
 
+        // Polimorfismo de coercao: conversao implicita de int (id) para String na concatenacao com '+'.
         throw new IllegalArgumentException(
             "Transacao com ID " + id + " nao encontrada."
         );
@@ -175,11 +186,13 @@ public class Conta implements Imprimivel {
             }
         }
 
+        // Polimorfismo de coercao: conversao implicita de int (id) para String na concatenacao com '+'.
         throw new IllegalArgumentException(
             "Transacao com ID " + id + " nao encontrada."
         );
     }
 
+    // Polimorfismo de sobrescrita: implementa/sobrescreve imprimirExtrato() definido na interface Imprimivel.
     @Override
     public void imprimirExtrato() {
 
@@ -190,6 +203,7 @@ public class Conta implements Imprimivel {
 
         for (Transacao t : this.repositorioTransacoes.listarTodos()) {
             saldoAcumulado = saldoAcumulado.add(t.calcularEfeitoSaldo());
+            // Polimorfismo de coercao: conversao implicita de Transacao (t) para String via toString() na concatenacao.
             System.out.println(
                 t + " | Saldo acumulado: " +
                 FormatadorFinanceiro.formatarMoedaComPrefixo(saldoAcumulado)
@@ -202,6 +216,7 @@ public class Conta implements Imprimivel {
         );
     }
 
+    // Polimorfismo de sobrecarga: imprimirExtrato filtrando por Categoria.
     public void imprimirExtrato(Categoria categoria) {
 
         System.out.println("===== EXTRATO POR CATEGORIA =====");
@@ -214,6 +229,7 @@ public class Conta implements Imprimivel {
             
             saldoAcumulado = saldoAcumulado.add(t.calcularEfeitoSaldo());
             
+            // Polimorfismo de sobrescrita / inclusao: equals(Object) sobrescrito em Categoria e chamado via referencia Object.
             if (t.getCategoria().equals(categoria)) {
                 System.out.println(
                     t + " | Saldo acumulado: " +
@@ -228,6 +244,7 @@ public class Conta implements Imprimivel {
         );
     }
 
+    // Polimorfismo de sobrecarga: imprimirExtrato filtrando por intervalo de datas (LocalDate inicio, LocalDate fim).
     public void imprimirExtrato(LocalDate inicio, LocalDate fim) {
 
         System.out.println("===== EXTRATO POR PERÍODO =====");
