@@ -1,98 +1,107 @@
 package controlegastos.modelo;
+
+import controlegastos.excecoes.CategoriaNaoDefinidaException;
+import controlegastos.excecoes.NomeInvalidoOuNuloException;
+import controlegastos.excecoes.SaldoInsuficienteException;
+import controlegastos.excecoes.ValorInvalidoException;
+import controlegastos.servico.FormatadorFinanceiro;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class Conta {
     private Titular titular;
-    private double saldo;
+    private BigDecimal saldo;
     private Repositorio<Transacao> repositorioTransacoes;
 
     public Conta(Titular titular) {
-    	this.titular = titular;
-    	this.saldo = 0;
-    	this.repositorioTransacoes = new Repositorio<>();
+        this.titular = titular;
+        this.saldo = BigDecimal.ZERO;
+        this.repositorioTransacoes = new Repositorio<>();
     }
 
-    public Conta(Titular titular, double saldoInicial) {
-    	this(titular);
-    	this.saldo = saldoInicial;
+    public Conta(Titular titular, BigDecimal saldoInicial) throws ValorInvalidoException {
+        this(titular);
+        if (saldoInicial == null || saldoInicial.compareTo(BigDecimal.ZERO) < 0) {
+            throw new ValorInvalidoException("O saldo inicial nao pode ser nulo ou negativo.");
+        }
+        this.saldo = saldoInicial;
     }
 
     public Titular getTitular() {
         return titular;
     }
 
-    public double getSaldo() {
+    public BigDecimal getSaldo() {
         return saldo;
     }
 
-    public void inserirTransacao(Transacao transacao) {
-    	
-    	
-    	this.repositorioTransacoes.adicionar(transacao);
-    	
-    	this.saldo += transacao.calcularEfeitoSaldo();
+    public void inserirTransacao(Transacao transacao)
+            throws NomeInvalidoOuNuloException, CategoriaNaoDefinidaException,
+                   ValorInvalidoException, SaldoInsuficienteException {
+        if (transacao == null) {
+            throw new IllegalArgumentException("A transacao nao pode ser nula.");
+        }
+
+        validarCamposTransacao(
+                transacao.getNome(),
+                transacao.getDescricao(),
+                transacao.getCategoria(),
+                transacao.getValor(),
+                transacao.getTipo()
+        );
+
+        BigDecimal efeito = transacao.calcularEfeitoSaldo();
+        BigDecimal saldoResultante = this.saldo.add(efeito);
+        validarSaldoResultante(saldoResultante, transacao.getValor());
+
+        this.repositorioTransacoes.adicionar(transacao);
+        this.saldo = saldoResultante;
     }
 
     public void atualizarTransacao(
         int id,
         String novoNome,
         String novaDescricao,
-        double novoValor,
+        BigDecimal novoValor,
         LocalDate novaData,
         Categoria novaCategoria
-    ) {
-        Transacao transacao;
-        
-        for(Transacao t : this.repositorioTransacoes.listarTodos()) {
-        	if(t.getId() == id) {
-        		transacao = t;
-        		break;
-        	}
-        }
-        
-        
-        double efeitoAntigo = transacao.calcularEfeitoSaldo();
-        
-        TipoTransacao tipo;
+    ) throws NomeInvalidoOuNuloException, CategoriaNaoDefinidaException,
+             ValorInvalidoException, SaldoInsuficienteException {
 
-        if (transacao instanceof Receita) {
-            tipo = TipoTransacao.RECEITA;
-        } else {
-            tipo = TipoTransacao.DESPESA;
+        Transacao transacao = null;
+        for (Transacao t : this.repositorioTransacoes.listarTodos()) {
+            if (t.getId() == id) {
+                transacao = t;
+                break;
+            }
         }
-        
-        validarTransacao(
-                novoNome,
-                novaDescricao,
-                novoValor,
-                novaCategoria,
-                tipo,
-                efeitoAntigo
-         );
-        
-        double efeitoNovo;
 
-        if (tipo == TipoTransacao.RECEITA) {
-            efeitoNovo = novoValor;
-        } else {
-            efeitoNovo = -novoValor;
+        if (transacao == null) {
+            throw new IllegalArgumentException("Transacao com ID " + id + " nao encontrada.");
         }
+
+        TipoTransacao tipo = transacao.getTipo();
+        
+        validarCamposTransacao(novoNome, novaDescricao, novaCategoria, novoValor, tipo);
+        BigDecimal efeitoAntigo = transacao.calcularEfeitoSaldo();
+        BigDecimal efeitoNovo = (tipo == TipoTransacao.RECEITA) ? novoValor : novoValor.negate();
+        BigDecimal saldoResultante = this.saldo.subtract(efeitoAntigo).add(efeitoNovo);
+        validarSaldoResultante(saldoResultante, novoValor);
         
         transacao.setNome(novoNome);
         transacao.setDescricao(novaDescricao);
         transacao.setValor(novoValor);
         transacao.setData(novaData);
         transacao.setCategoria(novaCategoria);
-
-        this.saldo = this.saldo - efeitoAntigo + efeitoNovo;
+        this.saldo = saldoResultante;
     }
 
-    public void atualizarTransacao(int id, double novoValor) {
+    public void atualizarTransacao(int id, BigDecimal novoValor)
+            throws NomeInvalidoOuNuloException, CategoriaNaoDefinidaException,
+                   ValorInvalidoException, SaldoInsuficienteException {
 
         for (Transacao t : this.repositorioTransacoes.listarTodos()) {
-
             if (t.getId() == id) {
-
                 atualizarTransacao(
                     id,
                     t.getNome(),
@@ -101,34 +110,56 @@ public class Conta {
                     t.getData(),
                     t.getCategoria()
                 );
-
                 return;
             }
         }
+
+        throw new IllegalArgumentException("Transacao com ID " + id + " nao encontrada.");
     }
 
-    public void removerTransacao(int id) {
+    public void removerTransacao(int id) throws SaldoInsuficienteException {
         for (Transacao t : this.repositorioTransacoes.listarTodos()) {
-
             if (t.getId() == id) {
-
-                this.repositorioTransacoes.remover(t);
-
-                this.saldo -= t.calcularEfeitoSaldo();
-
+                BigDecimal saldoResultante = this.saldo.subtract(t.calcularEfeitoSaldo());
+                validarSaldoResultante(saldoResultante, t.getValor());
+                
+                this.repositorioTransacoes.removerPorId(t.getId());
+                this.saldo = saldoResultante;
                 return;
             }
         }
     }
 
-    private void validarTransacao(
+    private void validarCamposTransacao(
         String nome,
         String descricao,
-        double valor,
         Categoria categoria,
-        TipoTransacao tipoEsperado,
-        double variacaoSaldoEsperada
-    ) {
-    	
+        BigDecimal valor,
+        TipoTransacao tipoEsperado
+    ) throws NomeInvalidoOuNuloException, CategoriaNaoDefinidaException, ValorInvalidoException {
+
+        if (nome == null || nome.trim().isEmpty() || descricao == null || descricao.trim().isEmpty()) {
+            throw new NomeInvalidoOuNuloException("Nome e descricao da transacao sao obrigatorios.");
+        }
+        
+        if (categoria == null || categoria.getTipo() != tipoEsperado) {
+            throw new CategoriaNaoDefinidaException(
+                    "Categoria ausente ou incompativel com o tipo " + tipoEsperado + "."
+            );
+        }
+        
+        if (valor == null || valor.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new ValorInvalidoException("O valor da transacao deve ser maior que zero.");
+        }
+    }
+
+    private void validarSaldoResultante(BigDecimal saldoResultante, BigDecimal valorPretendido)
+            throws SaldoInsuficienteException {
+        if (saldoResultante.compareTo(BigDecimal.ZERO) < 0) {
+            throw new SaldoInsuficienteException(
+                    "Saldo insuficiente. Saldo disponivel: " + FormatadorFinanceiro.formatarMoedaComPrefixo(this.saldo)
+                            + " | Valor pretendido: " + FormatadorFinanceiro.formatarMoedaComPrefixo(valorPretendido)
+            );
+        }
     }
 }
