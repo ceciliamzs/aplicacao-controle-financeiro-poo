@@ -64,13 +64,11 @@ public class Conta implements Imprimivel {
         );
 
         BigDecimal efeito = transacao.calcularEfeitoSaldo();
-
         BigDecimal saldoResultante = this.saldo.add(efeito);
 
         validarSaldoResultante(saldoResultante, transacao.getValor());
 
         this.repositorioTransacoes.adicionar(transacao);
-
         this.saldo = saldoResultante;
     }
 
@@ -112,7 +110,6 @@ public class Conta implements Imprimivel {
         );
 
         BigDecimal efeitoAntigo = transacao.calcularEfeitoSaldo();
-
         BigDecimal efeitoNovo =
             (tipo == TipoTransacao.RECEITA)
                 ? novoValor
@@ -172,27 +169,35 @@ public class Conta implements Imprimivel {
                 validarSaldoResultante(saldoResultante, t.getValor());
 
                 this.repositorioTransacoes.removerPorId(t.getId());
-
                 this.saldo = saldoResultante;
 
                 return;
             }
         }
+
+        throw new IllegalArgumentException(
+            "Transacao com ID " + id + " nao encontrada."
+        );
     }
 
     @Override
     public void imprimirExtrato() {
 
         System.out.println("===== EXTRATO =====");
-
         System.out.println("Titular: " + this.titular.getNome());
 
+        BigDecimal saldoAcumulado = BigDecimal.ZERO;
+
         for (Transacao t : this.repositorioTransacoes.listarTodos()) {
-            System.out.println(t);
+            saldoAcumulado = saldoAcumulado.add(t.calcularEfeitoSaldo());
+            System.out.println(
+                t + " | Saldo acumulado: " +
+                FormatadorFinanceiro.formatarMoedaComPrefixo(saldoAcumulado)
+            );
         }
 
         System.out.println(
-            "Saldo: " +
+            "Saldo atual: " +
             FormatadorFinanceiro.formatarMoedaComPrefixo(this.saldo)
         );
     }
@@ -200,20 +205,24 @@ public class Conta implements Imprimivel {
     public void imprimirExtrato(Categoria categoria) {
 
         System.out.println("===== EXTRATO POR CATEGORIA =====");
-
         System.out.println("Titular: " + this.titular.getNome());
-
         System.out.println("Categoria: " + categoria.getNome());
+
+        BigDecimal saldoAcumulado = BigDecimal.ZERO;
 
         for (Transacao t : this.repositorioTransacoes.listarTodos()) {
 
             if (t.getCategoria().equals(categoria)) {
-                System.out.println(t);
+                saldoAcumulado = saldoAcumulado.add(t.calcularEfeitoSaldo());
+                System.out.println(
+                    t + " | Saldo acumulado: " +
+                    FormatadorFinanceiro.formatarMoedaComPrefixo(saldoAcumulado)
+                );
             }
         }
 
         System.out.println(
-            "Saldo: " +
+            "Saldo atual: " +
             FormatadorFinanceiro.formatarMoedaComPrefixo(this.saldo)
         );
     }
@@ -221,9 +230,7 @@ public class Conta implements Imprimivel {
     public void imprimirExtrato(LocalDate inicio, LocalDate fim) {
 
         System.out.println("===== EXTRATO POR PERÍODO =====");
-
         System.out.println("Titular: " + this.titular.getNome());
-
         System.out.println(
             "Período: " +
             FormatadorFinanceiro.formatarData(inicio) +
@@ -231,18 +238,24 @@ public class Conta implements Imprimivel {
             FormatadorFinanceiro.formatarData(fim)
         );
 
+        BigDecimal saldoAcumulado = BigDecimal.ZERO;
+
         for (Transacao t : this.repositorioTransacoes.listarTodos()) {
 
             if (t.getData() != null &&
                 !t.getData().isBefore(inicio) &&
                 !t.getData().isAfter(fim)) {
 
-                System.out.println(t);
+                saldoAcumulado = saldoAcumulado.add(t.calcularEfeitoSaldo());
+                System.out.println(
+                    t + " | Saldo acumulado: " +
+                    FormatadorFinanceiro.formatarMoedaComPrefixo(saldoAcumulado)
+                );
             }
         }
 
         System.out.println(
-            "Saldo: " +
+            "Saldo atual: " +
             FormatadorFinanceiro.formatarMoedaComPrefixo(this.saldo)
         );
     }
